@@ -1,0 +1,76 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+
+      <!-- Task header -->
+      <div class="text-center mb-4">
+        <span class="badge bg-primary fs-6 mb-2">
+          Task {{ currentStep() }} of {{ totalTasks() }}
+        </span>
+        <h1 class="display-6">{{ currentTask()?.title }}</h1>
+      </div>
+
+      <!-- Timer -->
+      <div class="text-center mb-4">
+        <app-timer-display></app-timer-display>
+      </div>
+
+      <!-- Description -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <p class="card-text fs-5">{{ currentTask()?.description }}</p>
+        </div>
+      </div>
+
+      <!-- Hints -->
+      @for (hint of revealedHints(); track $index) {
+        <app-hint-card
+          [hintText]="hint.text"
+          [hintIndex]="$index + 1"
+          [totalHints]="currentTask()?.hints?.length ?? 0"
+        />
+      }
+
+      <!-- Answer Reveal (when timer expired) -->
+      @if (answerRevealed()) {
+        <div class="alert alert-warning fade-in mb-4">
+          <strong>Answer revealed!</strong>
+          <p class="mb-0">{{ revealedAnswer() }}</p>
+        </div>
+      }
+
+      <!-- Answer input -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="input-group input-group-lg">
+            <input
+              type="text"
+              class="form-control"
+              [class.is-invalid]="wrongAnswer()"
+              placeholder="Type your answer…"
+              [(ngModel)]="answerInput"
+              (ngModelChange)="onInputChange($event)"
+              (keydown.enter)="submitAnswer()"
+              [disabled]="overlayVisible()"
+              #answerInputEl
+              autofocus
+            />
+            <button
+              class="btn btn-success"
+              (click)="submitAnswer()"
+              [disabled]="!answerInput.trim() || overlayVisible()"
+            >
+              Answer
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Answer Overlay -->
+@if (overlay() !== 'none') {
+  <app-answer-overlay [type]="overlay()" />
+}

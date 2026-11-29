@@ -1,0 +1,39 @@
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { GameTimerService } from '../../../core/services/game-timer.service';
+import { ProgressRepositoryImpl } from '../../../core/repositories/progress.repository';
+import { AuthService } from '../../../core/services/auth.service';
+
+/**
+ * QuestComplete — celebration page after finishing all tasks (SPEC §8).
+ *
+ * Displays a celebration message, the elapsed game time in MM:SS format
+ * (calculated as finishTime - startTime via GameTimerService),
+ * and a Play Again button that resets progress and redirects to the welcome page.
+ */
+@Component({
+  selector: 'app-quest-complete',
+  standalone: true,
+  imports: [],
+  styleUrl: './quest-complete.component.scss',
+  templateUrl: './quest-complete.component.html',
+})
+export class QuestCompleteComponent {
+  readonly gameTimer = inject(GameTimerService);
+  readonly progressRepository = inject(ProgressRepositoryImpl);
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  /**
+   * Reset progress and game timer, then navigate to the welcome page.
+   * Allows the user to play the quest again from the beginning.
+   */
+  playAgain(): void {
+    const user = this.auth.currentUser();
+    if (user) {
+      this.progressRepository.reset(user.id);
+    }
+    this.gameTimer.reset();
+    this.router.navigate(['/']);
+  }
+}

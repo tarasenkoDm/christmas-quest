@@ -1,0 +1,84 @@
+@if (task()) {
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">📋 Task Details</h3>
+    <div class="d-flex gap-2">
+      <a [routerLink]="'/admin/tasks/' + task()?.id + '/edit'" class="btn btn-warning btn-sm">
+        ✏️ Edit
+      </a>
+      <a routerLink="/admin/tasks" class="btn btn-secondary btn-sm">
+        ← Back to List
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Basic Info -->
+    <div class="col-md-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header">Basic Information</div>
+        <div class="card-body">
+          <dl class="mb-0">
+            <dt class="text-muted small">ID</dt>
+            <dd>{{ task()?.id }}</dd>
+
+            <dt class="text-muted small">Order</dt>
+            <dd>{{ task()?.order }}</dd>
+
+            <dt class="text-muted small">Title</dt>
+            <dd>{{ task()?.title }}</dd>
+
+            <dt class="text-muted small">Description</dt>
+            <dd>{{ task()?.description }}</dd>
+
+            <dt class="text-muted small">Assigned User</dt>
+            <dd>{{ userName() ?? '— (Draft)' }}</dd>
+
+            <dt class="text-muted small">Timer (minutes)</dt>
+            <dd>{{ task()?.timerMinutes }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hints -->
+    <div class="col-md-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header">Hints</div>
+        <div class="card-body">
+          @if (task()?.hints.length) {
+            <div class="list-group list-group-flush">
+              @for (hint of task()?.hints; track $index) {
+                <div class="list-group-item">
+                  <strong>Hint {{ $index + 1 }}</strong> ({{ hint.timerMinutes }} min)
+                  <p class="mb-0 mt-1">{{ hint.text }}</p>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="text-muted mb-0">No hints configured.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Answers -->
+    <div class="col-12 mb-3">
+      <div class="card">
+        <div class="card-header">Answers</div>
+        <div class="card-body">
+          @if (task()?.answers.length) {
+            <ul class="mb-0">
+              @for (answer of task()?.answers; track $index) {
+                <li>{{ answer }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="text-muted mb-0">No answers configured.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="alert alert-warning">Task not found.</div>
+}

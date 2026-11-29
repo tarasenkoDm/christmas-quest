@@ -1,6 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
 @use 'bootstrap/scss/bootstrap';
 
+:root {
+  --cq-red: #b42332;
+  --cq-dark-red: #8f1d2b;
+  --cq-green: #17613b;
+  --cq-dark-green: #10472c;
+  --cq-gold: #d3a62d;
+  --cq-cream: #fffaf0;
+  --cq-ink: #26352b;
+}
+
 /* SCSS Reset */
 *,
 *::before,
@@ -13,10 +23,119 @@ html, body {
   height: 100%;
 }
 body {
-  font-family: 'Arial', sans-serif;
+  position: relative;
+  min-height: 100%;
+  background: linear-gradient(145deg, #fff 0%, var(--cq-cream) 100%);
+  font-family: 'Trebuchet MS', Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  color: #333;
+  color: var(--cq-ink);
+}
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+  color: var(--cq-dark-green);
+  font-family: 'Mountains of Christmas', 'Brush Script MT', cursive;
+  font-weight: 700;
+}
+.navbar.bg-dark {
+  --bs-bg-opacity: 1;
+  background-color: var(--cq-green) !important;
+  border-bottom: 3px solid var(--cq-gold);
+}
+.navbar .navbar-brand {
+  color: #fff;
+}
+a:not(.btn):hover {
+  color: var(--cq-red);
+}
+.btn {
+  border: var(--bs-btn-border-width) solid var(--bs-btn-border-color);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 9px rgb(16 71 44 / 18%);
+}
+.btn-primary, .btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--cq-green);
+  --bs-btn-border-color: var(--cq-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--cq-dark-green);
+  --bs-btn-hover-border-color: var(--cq-dark-green);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--cq-dark-green);
+  --bs-btn-active-border-color: var(--cq-dark-green);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--cq-green);
+  --bs-btn-disabled-border-color: var(--cq-green);
+}
+.btn-danger {
+  --bs-btn-bg: var(--cq-red);
+  --bs-btn-border-color: var(--cq-red);
+  --bs-btn-hover-bg: var(--cq-dark-red);
+  --bs-btn-hover-border-color: var(--cq-dark-red);
+  --bs-btn-active-bg: var(--cq-dark-red);
+  --bs-btn-active-border-color: var(--cq-dark-red);
+}
+.btn-warning {
+  --bs-btn-color: #332600;
+  --bs-btn-bg: var(--cq-gold);
+  --bs-btn-border-color: var(--cq-gold);
+  --bs-btn-hover-color: #332600;
+  --bs-btn-hover-bg: #bd9020;
+  --bs-btn-hover-border-color: #bd9020;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--cq-green);
+  --bs-btn-border-color: var(--cq-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--cq-green);
+  --bs-btn-hover-border-color: var(--cq-green);
+}
+.card {
+  border-color: rgb(23 97 59 / 18%);
+  border-radius: 0.9rem;
+  box-shadow: 0 4px 14px rgb(16 71 44 / 6%);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--cq-green);
+  box-shadow: 0 0 0 0.25rem rgb(23 97 59 / 20%);
+}
+body::before, body::after {
+  position: fixed;
+  inset: -100vh 0 0;
+  z-index: 20;
+  content: '';
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 90%) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(211 166 45 / 35%) 1px, transparent 2px);
+  background-position: 0 0, 35px 48px;
+  background-size: 82px 82px, 127px 127px;
+  animation: cq-snowfall 18s linear infinite;
+}
+body::after {
+  opacity: 0.45;
+  background-position: 20px 30px, 70px 10px;
+  background-size: 113px 113px, 173px 173px;
+  animation-duration: 28s;
+  animation-delay: -11s;
+}
+@keyframes cq-snowfall {
+  to { transform: translate3d(-28px, 100vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after {
+    display: none;
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
+  .btn:hover:not(:disabled) {
+    transform: none;
+  }
 }
 a {
   text-decoration: none;

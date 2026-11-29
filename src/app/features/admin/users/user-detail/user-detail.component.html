@@ -1,0 +1,35 @@
+@if (user()) {
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">👤 User Details</h3>
+    <div class="d-flex gap-2">
+      <a [routerLink]="'/admin/users/' + user()?.id + '/edit'" class="btn btn-warning btn-sm">
+        ✏️ Edit
+      </a>
+      <a routerLink="/admin/users" class="btn btn-secondary btn-sm">
+        ← Back to List
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">User Information</div>
+    <div class="card-body">
+      <dl class="mb-0">
+        <dt class="text-muted small">ID</dt>
+        <dd>{{ user()?.id }}</dd>
+
+        <dt class="text-muted small">Username</dt>
+        <dd>{{ user()?.username }}</dd>
+
+        <dt class="text-muted small">Password</dt>
+        <dd>{{ user()?.password }}</dd>
+
+        <dt class="text-muted small">Role</dt>
+        <dd class="mb-0">{{ user()?.role }}</dd>
+      </dl>
+    </div>
+  </div>
+} @else {
+  <div class="alert alert-warning">User not found.</div>
+  <a routerLink="/admin/users" class="btn btn-secondary btn-sm">← Back to List</a>
+}

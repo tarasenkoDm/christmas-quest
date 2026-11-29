@@ -1,0 +1,17 @@
+@if (type() === 'correct') {
+  <div class="overlay correct-overlay">
+    <div class="overlay-content">
+      <div class="spinner">🎄</div>
+      <h2>Correct! 🎉</h2>
+    </div>
+  </div>
+}
+
+@if (type() === 'wrong') {
+  <div class="overlay wrong-overlay">
+    <div class="overlay-content">
+      <div class="sad-face">😢</div>
+      <h2>Not quite…</h2>
+    </div>
+  </div>
+}

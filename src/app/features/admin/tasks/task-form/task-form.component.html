@@ -1,0 +1,152 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{{ isEdit() ? '✏️ Edit Task' : '+ Add Task' }}</h3>
+  <a routerLink="/admin/tasks" class="btn btn-secondary btn-sm"> ← Back to List </a>
+</div>
+
+<form [formRoot]="taskForm" (ngSubmit)="onSubmit()" class="needs-validation">
+  <!-- Title -->
+  <div class="mb-3">
+    <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+    <input id="title" type="text" class="form-control" [formField]="taskForm.title" />
+    @if (taskForm.title().invalid() && taskForm.title().touched()) {
+      <div class="invalid-feedback d-block">Title is required.</div>
+    }
+  </div>
+
+  <!-- Description -->
+  <div class="mb-3">
+    <label for="description" class="form-label"
+      >Description <span class="text-danger">*</span></label
+    >
+    <textarea
+      id="description"
+      class="form-control"
+      rows="3"
+      [formField]="taskForm.description"
+    ></textarea>
+    @if (taskForm.description().invalid() && taskForm.description().touched()) {
+      <div class="invalid-feedback d-block">Description is required.</div>
+    }
+  </div>
+
+  <!-- Timer (minutes) -->
+  <div class="mb-3">
+    <label for="timerMinutes" class="form-label"
+      >Timer (minutes) <span class="text-danger">*</span></label
+    >
+    <input
+      id="timerMinutes"
+      type="number"
+      class="form-control"
+      [formField]="taskForm.timerMinutes"
+    />
+    @if (taskForm.timerMinutes().invalid() && taskForm.timerMinutes().touched()) {
+      <div class="invalid-feedback d-block">Timer must be a positive number.</div>
+    }
+  </div>
+
+  <!-- Order -->
+  <div class="mb-3">
+    <label for="order" class="form-label">Order <span class="text-danger">*</span></label>
+    <input
+      id="order"
+      type="number"
+      class="form-control"
+      [formField]="taskForm.order"
+    />
+    @if (taskForm.order().invalid() && taskForm.order().touched()) {
+      <div class="invalid-feedback d-block">Order must be a positive number.</div>
+    }
+  </div>
+
+  <!-- Assigned User -->
+  <div class="mb-3">
+    <label for="assignedUserId" class="form-label">Assigned User</label>
+    <select id="assignedUserId" class="form-control" [formField]="taskForm.assignedUserId">
+      <option value="">— Draft (unassigned) —</option>
+      @for (user of users(); track user.id) {
+        <option [value]="user.id">{{ user.username }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Answers -->
+  <div class="mb-3">
+    <label class="form-label">Answers <span class="text-danger">*</span> (at least one)</label>
+    <div>
+      @for (answer of taskForm.answers; track answer; let i = $index) {
+        <div class="input-group mb-2">
+          <input
+            type="text"
+            class="form-control"
+            [formField]="answer"
+            placeholder="Answer {{ i + 1 }}"
+          />
+          <button
+            type="button"
+            class="btn btn-outline-danger"
+            (click)="removeAnswer(i)"
+            [disabled]="taskModel().answers.length <= 1"
+          >
+            Remove
+          </button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addAnswer()">
+      + Add Answer
+    </button>
+  </div>
+
+  <!-- Hints -->
+  <div class="mb-3">
+    <label class="form-label">Hints (max 3)</label>
+    <div>
+      @for (hint of taskForm.hints; track hint; let i = $index) {
+        <div class="border rounded p-3 mb-2 bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Hint {{ i + 1 }}</strong>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              (click)="removeHint(i)"
+            >
+              Remove
+            </button>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Text</label>
+            <input
+              type="text"
+              class="form-control"
+              [formField]="hint.text"
+              placeholder="Hint text"
+            />
+          </div>
+          <div>
+            <label class="form-label small">Timer (minutes)</label>
+            <input
+              type="number"
+              class="form-control"
+              [formField]="hint.timerMinutes"
+              placeholder="Minutes"
+            />
+          </div>
+        </div>
+      }
+    </div>
+    @if (taskModel().hints.length < 3) {
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addHint()">
+        + Add Hint
+      </button>
+    }
+  </div>
+
+  <!-- Submit -->
+  <div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn btn-primary" [disabled]="taskForm().invalid()">
+      {{ isEdit() ? 'Save Changes' : 'Create Task' }}
+    </button>
+    <a routerLink="/admin/tasks" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>

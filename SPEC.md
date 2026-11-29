@@ -122,32 +122,47 @@ A step-by-step quest game. Players log in, press **Start**, and solve a sequence
 - A player gets only tasks where `assignedUserId === currentUser.id`, sorted by `order` ascending.
 - Shows **"Task N of M"**, the task **title** and **description**.
 
-### 7.2 Timer & hint stages
+### 7.2 Timer
+
+- The timer is a simple component that takes a number of seconds as an input (derived from `timerMinutes` × 60).
+- On the screen, the user sees a countdown in `MM:SS` format, counting down from the input value to zero.
+- The timer decrements once per second. There are no other controls (no pause or stop).
+- When the timer reaches `00:00`, the stage label shows *"Time's up"*.
+- Timer is **wall-clock based**: stays accurate in background tabs; stages that elapsed while hidden are shown on return.
+
+### 7.3 Hints
 ```
 task timer → Hint 1 shown + hint-1 timer → Hint 2 … → Hint 3 timer → answer revealed, "Time's up"
 ```
 - Tasks with fewer than 3 hints skip the missing stages (0 hints → task timer expiry reveals the answer).
-- Display: large `MM:SS` countdown, stage label (*"Time until hint 1"*, *"…hint 2"*, *"…hint 3"*, *"…answer reveal"*, *"Time's up"*), and a shrinking Bootstrap progress bar.
-- Timer is **wall-clock based**: stays accurate in background tabs; stages that elapsed while hidden are shown on return.
 - Revealed hints stack under the description as Bootstrap alert cards (*Hint 1/2/3*) with a fade-in. All stay visible.
 - After the last timer: timer shows `00:00` / *"Time's up"*, all hints visible, and the **correct answer (`answers[0]`)** is shown in a highlighted card. The player must still **type it and click Answer** to proceed.
 
-### 7.3 Answering
+### 7.4 Hidden Game Timer
+
+- A second, hidden timer tracks how long it takes the player to complete the game.
+- It is not displayed on screen during gameplay.
+- When the player presses the **Start** button, the current time is saved as `startTime`.
+- When the game is finished (quest complete page is reached), the current time is saved as `finishTime`.
+- The total elapsed time is calculated as `finishTime - startTime`.
+- At the end, the total time spent by the player to complete the game must be displayed in an `MM:SS` format.
+
+### 7.5 Answering
 - Text input + **Answer** button. **Enter** also submits.
 - Empty / whitespace-only input → button disabled, not counted as wrong.
 - Matching: trim + **case-insensitive** against every entry in `answers` (`"Santa "` matches `"santa"`).
 
-### 7.4 Correct answer
+### 7.6 Correct answer
 - Full-screen overlay with a cheerful spinner animation (spinning 🎄/star, *"Correct! 🎉"*, CSS confetti) for ~2 s. Timer pauses.
 - Progress advances; navigates to the next task where timers restart from the beginning.
 - After the last task → `/quest/complete`.
 
-### 7.5 Wrong answer
+### 7.7 Wrong answer
 - Full-screen "sad" overlay (😢 shake/droop, *"Not quite…"*) for ~1.5 s, then hides automatically.
 - **Timer keeps running.**
 - Input gets a red border; it clears as soon as the player starts typing.
 
-### 7.6 Resume
+### 7.8 Resume
 - Progress (current step) is saved per user. Returning (reload, sign out/in) resumes at that task, but **its timer and hints restart** from the beginning.
 
 ---
@@ -155,8 +170,7 @@ task timer → Hint 1 shown + hint-1 timer → Hint 2 … → Hint 3 timer → a
 ## 8. Quest complete page
 
 - On first arrival **saves `finishedAt` = now** in storage (not overwritten on revisits/reloads).
-- Shows a celebratory animation, *"Quest complete 🎄"*, and **"You spent XX minutes"** = `finishedAt − startedAt`.
-  - Display format: whole minutes; if under 1 minute, show seconds instead (e.g. *"You spent 12 minutes"*, *"You spent 45 seconds"*).
+- Shows a celebratory animation, *"Quest complete 🎄"*, and the total time the player spent to complete the game in `MM:SS` format.
 - **Play again** button → resets progress (`currentStep`, `startedAt`, `finishedAt` cleared) and returns to the welcome page, where **Start** is shown again.
 
 ---
@@ -225,7 +239,9 @@ Table columns: `id` · `username` · `password` · `role` · `actions (View / Ed
 ## 12. Testing (Vitest unit tests)
 
 - Answer matching (trim, case-insensitive, multiple answers).
-- Timer / hint stage state machine (including 0–3 hints, background-tab catch-up).
+- Timer countdown (MM:SS format, wall-clock accurate, background-tab catch-up).
+- Hint stage state machine (including 0–3 hints).
+- Hidden game timer (starts on Start button, MM:SS display on quest complete).
 - Auth service and route guards (guest / user / admin, session re-validation).
 - Store operations: task CRUD, user CRUD, uniqueness, delete-user cascade, last-admin / self protection.
 - Progress: `startedAt` on Start, `finishedAt` on complete, elapsed-time formatting, Play again reset.
