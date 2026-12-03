@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameTimerService } from '../../../core/services/game-timer.service';
 import { ProgressRepositoryImpl } from '../../../core/repositories/progress.repository';
@@ -18,21 +18,27 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './quest-complete.component.scss',
   templateUrl: './quest-complete.component.html',
 })
-export class QuestCompleteComponent {
+export class QuestCompleteComponent implements OnInit {
   readonly gameTimer = inject(GameTimerService);
   readonly progressRepository = inject(ProgressRepositoryImpl);
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  /**
-   * Reset progress and game timer, then navigate to the welcome page.
-   * Allows the user to play the quest again from the beginning.
-   */
-  playAgain(): void {
+  ngOnInit(): void {
+    /**
+     * Reset progress
+     */
     const user = this.auth.currentUser();
     if (user) {
       this.progressRepository.reset(user.id);
     }
+  }
+
+  /**
+   * Reset game timer, then navigate to the welcome page.
+   * Allows the user to play the quest again from the beginning.
+   */
+  playAgain(): void {
     this.gameTimer.reset();
     this.router.navigate(['/']);
   }
