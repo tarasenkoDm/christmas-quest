@@ -48,7 +48,6 @@ export class WelcomeComponent {
     if (!user) return false;
 
     const userProgress = this.progressRepository.getByUserId(user.id);
-    console.log('userProgress = ', userProgress);
     if (userProgress && userProgress.currentStep === 1) return undefined;
     return this.progressRepository.getByUserId(user.id) !== undefined;
   });

@@ -106,14 +106,8 @@ export class ProgressRepositoryImpl implements ProgressRepository {
       return;
     }
 
-    const updated = [...records];
-    updated[index] = {
-      userId,
-      currentStep: 0,
-      startedAt: null,
-      finishedAt: null,
-    };
-    this.save(updated);
+    this.progressSignal.set([]);
+    this.save(this.progressSignal());
   }
 
   deleteByUserId(userId: number): void {

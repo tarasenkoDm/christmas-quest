@@ -52,13 +52,10 @@ export class AuthService {
    * Returns true on success, false on failure.
    */
   login(username: string, password: string): boolean {
-    console.log(username);
-    console.log(password);
     const user = this.userRepository
       .getAll()
       .find((u) => u.username === username && u.password === password);
 
-    console.log(user);
     if (!user) {
       return false;
     }
