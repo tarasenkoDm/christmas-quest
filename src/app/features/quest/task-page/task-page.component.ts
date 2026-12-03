@@ -15,6 +15,7 @@ import { ProgressRepositoryImpl } from '../../../core/repositories/progress.repo
 import { TimerDisplayComponent } from '../../../shared/components/timer-display/timer-display.component';
 import { HintCardComponent } from '../../../shared/components/hint-card/hint-card.component';
 import { AnswerOverlayComponent } from '../../../shared/components/answer-overlay/answer-overlay.component';
+import { Hint } from '../../../core/models/task.model';
 
 /**
  * TaskPage — the main gameplay screen (SPEC §7).
@@ -38,6 +39,8 @@ export class TaskPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  timerMinutes = signal<number>(0);
+
   // Answer input
   answerInput = '';
 
@@ -53,10 +56,12 @@ export class TaskPageComponent implements OnDestroy {
   // ---- Computed signals ----
 
   /** Current step from route params. */
-  currentStep = computed(() => {
-    const step = this.route.snapshot.paramMap.get('step');
-    return step ? Number(step) : 1;
-  });
+  currentStep = signal<number>(0);
+
+  /** Current timer substep
+   * for the current task question = 0.
+   * for the hints = 1 || 2 || 3*/
+  timerSubstep = signal<number>(0);
 
   /** All tasks assigned to the current user, sorted by order. */
   assignedTasks = computed(() => {
@@ -72,13 +77,11 @@ export class TaskPageComponent implements OnDestroy {
   currentTask = computed(() => {
     const tasks = this.assignedTasks();
     const step = this.currentStep();
-    return tasks[step - 1] ?? null;
+    return tasks[step - 1];
   });
 
   /** Whether the answer has been revealed (timer expired). */
-  answerRevealed = computed(() => {
-    return this.timerService.isExpired();
-  });
+  answerRevealed = signal<boolean>(false);
 
   /** The revealed answer (first answer in the answers list). */
   revealedAnswer = computed(() => {
@@ -87,17 +90,7 @@ export class TaskPageComponent implements OnDestroy {
   });
 
   /** Hints revealed based on timer expiry. */
-  revealedHints = computed(() => {
-    const task = this.currentTask();
-    if (!task || !task.hints?.length) return [];
-    // When timer is expired, all hints are revealed.
-    // During gameplay, hints are revealed progressively.
-    // For now, reveal all hints when timer expires.
-    if (this.timerService.isExpired()) {
-      return task.hints;
-    }
-    return [];
-  });
+  revealedHints = signal<Hint[]>([]);
 
   /** Whether any overlay is currently visible. */
   overlayVisible = computed(() => this.overlay() !== 'none');
@@ -108,12 +101,19 @@ export class TaskPageComponent implements OnDestroy {
   private readonly timerEffect = effect(() => {
     const task = this.currentTask();
     if (task) {
-      this.timerService.reset();
-      this.timerService.start(task);
+      this.timerMinutes.set(task?.timerMinutes ?? 0);
       this.answerInput = '';
       this.wrongAnswer.set(false);
+      this.timerSubstep.set(0);
     }
   });
+
+  constructor() {
+    // Access route parameters
+    this.route.params.subscribe((params) => {
+      this.currentStep.set(params['step']);
+    });
+  }
 
   // ---- Methods ----
 
@@ -133,10 +133,7 @@ export class TaskPageComponent implements OnDestroy {
     if (!task) return;
 
     const input = this.answerInput.trim().toLowerCase();
-    const isCorrect = task.answers.some(
-      (a) => a.trim().toLowerCase() === input
-    );
-
+    const isCorrect = task.answers.some((elem) => elem.trim().toLowerCase() === input);
     if (isCorrect) {
       this.handleCorrectAnswer();
     } else {
@@ -144,10 +141,15 @@ export class TaskPageComponent implements OnDestroy {
     }
   }
 
+  private clearHintsAndAnswer(): void {
+    this.answerRevealed.set(false);
+    this.revealedHints.set([]);
+  }
+
   /** Handle correct answer — show overlay, advance progress. */
   private handleCorrectAnswer(): void {
     this.overlay.set('correct');
-    this.timerService.reset();
+    this.clearHintsAndAnswer();
 
     this.clearOverlayTimer();
     this.overlayTimer = setTimeout(() => {
@@ -200,6 +202,18 @@ export class TaskPageComponent implements OnDestroy {
   /** Cleanup on destroy. */
   ngOnDestroy(): void {
     this.clearOverlayTimer();
-    this.timerService.reset();
+    this.clearHintsAndAnswer();
+  }
+
+  onTimerFinished(finished: boolean): void {
+    if (finished) {
+      if (this.timerSubstep() < this.currentTask().hints.length) {
+        this.timerSubstep.set(this.timerSubstep() + 1);
+        this.timerMinutes.set(this.currentTask().hints[this.timerSubstep() - 1].timerMinutes);
+        this.revealedHints.set(this.currentTask().hints.slice(0, this.timerSubstep()));
+      } else {
+        this.answerRevealed.set(true);
+      }
+    }
   }
 }

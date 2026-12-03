@@ -12,7 +12,12 @@
 
       <!-- Timer -->
       <div class="text-center mb-4">
-        <app-timer-display></app-timer-display>
+        @if (timerMinutes()){
+          <app-timer-display
+            [timerValue]="timerMinutes()"
+            (isFinished)="onTimerFinished($event)"></app-timer-display>
+        }
+
       </div>
 
       <!-- Description -->

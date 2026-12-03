@@ -22,9 +22,9 @@ export const SEED_TASKS: Omit<Task, 'id'>[] = [
     title: 'The Jingle Bells Riddle',
     description: 'What do you call a snowman with a six-pack?',
     answers: ['snowdad', 'snow dad'],
-    timerMinutes: 0.25,
+    timerMinutes: 0.15,
     hints: [
-      { text: 'Think about a playful twist on a common word for a father.', timerMinutes: 2 },
+      { text: 'Think about a playful twist on a common word for a father.', timerMinutes: 0.2 },
       { text: 'It starts with "Snow" and ends with a word for dad.', timerMinutes: 0.25 },
     ],
     assignedUserId: 2,
@@ -34,9 +34,9 @@ export const SEED_TASKS: Omit<Task, 'id'>[] = [
     title: 'Christmas Movie Trivia',
     description: 'In "Home Alone", what is the name of the youngest McCallister sibling?',
     answers: ['molly', 'molly mccallister'],
-    timerMinutes: 1.5,
+    timerMinutes: 0.15,
     hints: [
-      { text: 'She is often seen in a stroller or crib throughout the movie.', timerMinutes: 0.5 },
+      { text: 'She is often seen in a stroller or crib throughout the movie.', timerMinutes: 0.20 },
       { text: 'Her name is a common nickname for Mary.', timerMinutes: 0.5 },
     ],
     assignedUserId: 2,
@@ -45,10 +45,10 @@ export const SEED_TASKS: Omit<Task, 'id'>[] = [
   {
     title: 'The Gift Puzzle',
     description: 'I have branches, but no fruit, trunk, or leaves. What am I?',
-    answers: ['bank, m'],
-    timerMinutes: 1,
+    answers: ['bank', 'm'],
+    timerMinutes: 0.15,
     hints: [
-      { text: 'You might keep your money here.', timerMinutes: 0.5 },
+      { text: 'You might keep your money here.', timerMinutes: 0.15 },
       { text: 'It has branches in many cities.', timerMinutes: 0.25 },
     ],
     assignedUserId: 2,

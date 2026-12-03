@@ -80,30 +80,11 @@ export class TimerService {
     return Math.max(0, Math.min(100, (elapsed / total) * 100));
   });
 
-  /** Display label for the timer stage. */
-  readonly stageLabel: Signal<string> = computed(() => {
-    if (this.isExpired()) return "Time's up";
-    if (!this.running()) return '';
-    return '';
-  });
-
   /** The current task. */
   readonly currentTask: Signal<Task | null> = computed(() => this.taskSignal());
 
   // ---- Public API ----
 
-  /**
-   * Start the timer for a task.
-   * Converts timerMinutes to seconds and sets an absolute deadline.
-   */
-  start(task: Task): void {
-    this.taskSignal.set(task);
-    const totalMs = task.timerMinutes * 60 * 1000;
-    this.totalSeconds.set(Math.ceil(totalMs / 1000));
-    this.deadlineMs.set(Date.now() + totalMs);
-    this.running.set(true);
-    this.startTickLoop();
-  }
 
   /**
    * Start the timer with a specific number of seconds.
@@ -116,14 +97,6 @@ export class TimerService {
     this.startTickLoop();
   }
 
-  /** Reset the timer to its initial state. */
-  reset(): void {
-    this.running.set(false);
-    this.deadlineMs.set(0);
-    this.totalSeconds.set(0);
-    this.taskSignal.set(null);
-    stop(this.tickLoopRef);
-  }
 
   // ---- Tick loop ----
 

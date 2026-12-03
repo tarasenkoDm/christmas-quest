@@ -1,6 +1,6 @@
 <div class="timer-display">
-  <span class="timer-value">{{ timerService.formattedTime() }}</span>
-  @if (timerService.stageLabel()) {
-    <span class="timer-label text-danger">{{ timerService.stageLabel() }}</span>
+  <span class="timer-value">{{ formattedTime() }}</span>
+  @if (stageLabel()) {
+    <span class="timer-label text-danger">{{ stageLabel() }}</span>
   }
 </div>
