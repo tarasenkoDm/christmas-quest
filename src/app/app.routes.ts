@@ -7,29 +7,30 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./features/auth/welcome/welcome.component').then(m => m.WelcomeComponent),
+      import('./features/auth/welcome/welcome.component').then((m) => m.WelcomeComponent),
   },
   {
     path: 'quest',
     canActivate: [AuthGuard, QuestGuard],
     children: [
       {
-        path: ':step',
-        loadComponent: () =>
-          import('./features/quest/task-page/task-page.component').then(m => m.TaskPageComponent),
-      },
-      {
         path: 'complete',
         loadComponent: () =>
-          import('./features/quest/quest-complete/quest-complete.component').then(m => m.QuestCompleteComponent),
+          import('./features/quest/quest-complete/quest-complete.component').then(
+            (m) => m.QuestCompleteComponent,
+          ),
+      },
+      {
+        path: ':step',
+        loadComponent: () =>
+          import('./features/quest/task-page/task-page.component').then((m) => m.TaskPageComponent),
       },
     ],
   },
   {
     path: 'admin',
     canActivate: [AuthGuard, AdminGuard],
-    loadChildren: () =>
-      import('./features/admin/admin.routes').then(m => m.adminRoutes),
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: '**',
