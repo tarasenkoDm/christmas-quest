@@ -1,11 +1,21 @@
-import { Component, computed, effect, inject, input, output, Signal, signal } from '@angular/core';
-import { TimerService } from '../../../core/services/timer.service';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { TimerConfig } from '../../../core/models/timer-config.model';
 
 /**
- * TimerDisplay — standalone countdown timer component (SPEC §7.2).
+ * TimerDisplay: standalone countdown timer component (SPEC §7.2).
  *
- * Displays MM:SS countdown bound to TimerService.
- * Shows "Time's up" label when timer expires.
+ * Displays MM:SS countdown.
+ * Shows "Time's up" label when the timer expires.
  * No progress bar, no pause/stop controls.
  */
 @Component({
@@ -16,10 +26,10 @@ import { TimerService } from '../../../core/services/timer.service';
   templateUrl: './timer-display.component.html',
 })
 export class TimerDisplayComponent {
-  readonly timerService = inject(TimerService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  /** Initial timer duration in minutes. */
-  readonly timerValue = input.required<number>();
+  /** Timer configuration. Emit a new object to restart, even with the same minutes. */
+  readonly timerValue = input.required<TimerConfig>();
 
   /** Emits true once when countdown reaches zero. */
   readonly isFinished = output<boolean>();
@@ -32,20 +42,30 @@ export class TimerDisplayComponent {
   /** Format seconds as MM:SS. */
   readonly formattedTime = computed(() => {
     const seconds = this.remainingSeconds();
-
     const minutes = Math.floor(seconds / 60);
     const remaining = seconds % 60;
 
     return `${this.pad(minutes)}:${this.pad(remaining)}`;
   });
 
+  /** Display label for the timer stage. */
+  readonly stageLabel = computed(() => (this.isFinishedState() ? "Time's up" : ''));
+
   private intervalId?: ReturnType<typeof setInterval>;
 
   constructor() {
-    effect(() => {
-      const minutes = this.timerValue();
+    this.destroyRef.onDestroy(() => this.stopTimer());
 
-      this.startTimer(minutes);
+    effect(() => {
+      // The ONLY tracked dependency: a new object reference restarts the timer.
+      const { minutes } = this.timerValue();
+
+      // Everything below is untracked so writes/reads of other signals
+      // (isFinishedState, remainingSeconds) never retrigger this effect.
+      untracked(() => {
+        this.isFinishedState.set(false);
+        this.startTimer(minutes);
+      });
     });
   }
 
@@ -53,9 +73,7 @@ export class TimerDisplayComponent {
     this.stopTimer();
 
     const duration = Math.max(0, Math.floor(minutes * 60));
-
     this.remainingSeconds.set(duration);
-    this.isFinishedState.set(false);
 
     if (duration === 0) {
       this.finishTimer();
@@ -96,13 +114,4 @@ export class TimerDisplayComponent {
   private pad(value: number): string {
     return value.toString().padStart(2, '0');
   }
-
-  ngOnDestroy(): void {
-    this.stopTimer();
-  }
-
-  /** Display label for the timer stage. */
-  readonly stageLabel: Signal<string> = computed(() => {
-    return this.isFinishedState() ? "Time's up" : '';
-  });
 }

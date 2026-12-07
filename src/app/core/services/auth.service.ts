@@ -54,7 +54,7 @@ export class AuthService {
   login(username: string, password: string): boolean {
     const user = this.userRepository
       .getAll()
-      .find((u) => u.username === username && u.password === password);
+      .find((u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
 
     if (!user) {
       return false;

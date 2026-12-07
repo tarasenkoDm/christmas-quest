@@ -16,6 +16,7 @@ import { TimerDisplayComponent } from '../../../shared/components/timer-display/
 import { HintCardComponent } from '../../../shared/components/hint-card/hint-card.component';
 import { AnswerOverlayComponent } from '../../../shared/components/answer-overlay/answer-overlay.component';
 import { Hint } from '../../../core/models/task.model';
+import { TimerConfig } from '../../../core/models/timer-config.model';
 
 /**
  * TaskPage — the main gameplay screen (SPEC §7).
@@ -39,7 +40,7 @@ export class TaskPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  timerMinutes = signal<number>(0);
+  timerMinutes = signal<TimerConfig>({ minutes: 1 });
 
   // Answer input
   answerInput = '';
@@ -86,7 +87,7 @@ export class TaskPageComponent implements OnDestroy {
   /** The revealed answer (first answer in the answers list). */
   revealedAnswer = computed(() => {
     const task = this.currentTask();
-    return task?.answers?.[0] ?? '';
+    return task?.answers?.join(', ') ?? '';
   });
 
   /** Hints revealed based on timer expiry. */
@@ -101,7 +102,7 @@ export class TaskPageComponent implements OnDestroy {
   private readonly timerEffect = effect(() => {
     const task = this.currentTask();
     if (task) {
-      this.timerMinutes.set(task?.timerMinutes ?? 0);
+      this.timerMinutes.set({minutes: task?.timerMinutes ?? 0});
       this.answerInput = '';
       this.wrongAnswer.set(false);
       this.timerSubstep.set(0);
@@ -209,7 +210,7 @@ export class TaskPageComponent implements OnDestroy {
     if (finished) {
       if (this.timerSubstep() < this.currentTask().hints.length) {
         this.timerSubstep.set(this.timerSubstep() + 1);
-        this.timerMinutes.set(this.currentTask().hints[this.timerSubstep() - 1].timerMinutes);
+        this.timerMinutes.set({minutes: this.currentTask().hints[this.timerSubstep() - 1].timerMinutes});
         this.revealedHints.set(this.currentTask().hints.slice(0, this.timerSubstep()));
       } else {
         this.answerRevealed.set(true);

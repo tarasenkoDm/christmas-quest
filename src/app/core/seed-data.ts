@@ -37,7 +37,7 @@ export const SEED_TASKS: Omit<Task, 'id'>[] = [
     timerMinutes: 0.15,
     hints: [
       { text: 'She is often seen in a stroller or crib throughout the movie.', timerMinutes: 0.2 },
-      { text: 'Her name is a common nickname for Mary.', timerMinutes: 0.5 },
+      { text: 'Her name is a common nickname for Mary.', timerMinutes: 0.15 },
     ],
     assignedUserId: 2,
     order: 2,
