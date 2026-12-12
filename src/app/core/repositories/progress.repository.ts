@@ -97,17 +97,9 @@ export class ProgressRepositoryImpl implements ProgressRepository {
     return updated;
   }
 
-  /** Reset progress for a user (Play Again). Clears currentStep, startedAt, finishedAt. */
+  /** Reset progress for a user (Play Again). Removes only that user's record. */
   reset(userId: number): void {
-    const records = this.progressSignal();
-    const index = records.findIndex((p) => p.userId === userId);
-
-    if (index === -1) {
-      return;
-    }
-
-    this.progressSignal.set([]);
-    this.save(this.progressSignal());
+    this.deleteByUserId(userId);
   }
 
   deleteByUserId(userId: number): void {

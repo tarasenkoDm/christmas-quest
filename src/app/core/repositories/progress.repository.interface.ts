@@ -20,7 +20,7 @@ export interface ProgressRepository {
   /** Complete the quest. Sets finishedAt to now if not already set. Returns the updated progress. */
   complete(userId: number): Progress | undefined;
 
-  /** Reset progress for a user (Play Again). Clears currentStep, startedAt, finishedAt. */
+  /** Reset progress for a user (Play Again). Removes only that user's record. */
   reset(userId: number): void;
 
   /** Remove all progress for a deleted user. */

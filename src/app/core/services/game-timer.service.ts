@@ -92,6 +92,17 @@ export class GameTimerService {
   }
 
   /**
+   * Restore the timer from persisted timestamps (e.g. `Progress.startedAt` / `finishedAt`).
+   * Survives page reloads, unlike the in-memory state set by `start()` / `stop()`.
+   */
+  restore(startedAt: string, finishedAt: string | null): void {
+    const finish = finishedAt ? Date.parse(finishedAt) : 0;
+    this.startTimeMs.set(Date.parse(startedAt));
+    this.finishTimeMs.set(finish);
+    this.stopped.set(finish !== 0);
+  }
+
+  /**
    * Reset the timer to its initial state.
    * Called when the player clicks "Play Again".
    */

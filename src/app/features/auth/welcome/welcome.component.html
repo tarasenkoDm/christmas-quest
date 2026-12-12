@@ -1,47 +1,43 @@
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
-      <div class="text-center mb-5">
+      <header class="text-center mb-5">
         <h1 class="display-4">🎄 Christmas Quest</h1>
         <p class="lead">
           Solve a series of Christmas-themed tasks, one by one. Each task has a countdown timer —
           solve it before time runs out, or watch hints appear one by one. Can you complete the
           entire quest?
         </p>
-      </div>
+      </header>
 
-      <!-- Guest: login form -->
-      @if (!auth.isAuthenticated()) {
-        <div class="card">
-          <div class="card-body">
-            <h2 class="card-title text-center mb-4">Login</h2>
-            <app-login-form (loginSuccess)="onLoginSuccess()"></app-login-form>
-          </div>
-        </div>
-      }
-
-      <!-- Logged in: welcome message + Start/Continue -->
-      @if (auth.isAuthenticated()) {
-        <div class="card">
+      <div class="card">
+        @if (user(); as user) {
+          <!-- Logged in: welcome message + Start/Continue -->
           <div class="card-body text-center">
-            <h2 class="card-title mb-4">Welcome, {{ auth.currentUser()?.username }}!</h2>
+            <h2 class="card-title mb-4">Welcome, {{ user.username }}!</h2>
 
-            @if (hasTasks()) {
-              @if (hasProgress()) {
-                <p class="mb-4">Continue where you left off.</p>
-                <button class="btn btn-success btn-lg" (click)="continueQuest()">
-                  Continue
-                </button>
-              } @else {
-                <p class="mb-4">Ready to begin your Christmas adventure?</p>
-                <button class="btn btn-success btn-lg" (click)="startQuest()">Start</button>
-              }
+            @if (!hasTasks()) {
+              <p class="text-muted mb-0">No quest tasks have been assigned to you yet.</p>
+            } @else if (canContinue()) {
+              <p class="mb-4">Continue where you left off.</p>
+              <button type="button" class="btn btn-success btn-lg" (click)="continueQuest()">
+                Continue
+              </button>
             } @else {
-              <p class="text-muted">No quest tasks have been assigned to you yet.</p>
+              <p class="mb-4">Ready to begin your Christmas adventure?</p>
+              <button type="button" class="btn btn-success btn-lg" (click)="startQuest()">
+                Start
+              </button>
             }
           </div>
-        </div>
-      }
+        } @else {
+          <!-- Guest: login form -->
+          <div class="card-body">
+            <h2 class="card-title text-center mb-4">Login</h2>
+            <app-login-form />
+          </div>
+        }
+      </div>
     </div>
   </div>
 </div>

@@ -25,13 +25,16 @@ export class QuestCompleteComponent implements OnInit {
   private readonly router = inject(Router);
 
   ngOnInit(): void {
-    /**
-     * Reset progress
-     */
     const user = this.auth.currentUser();
-    if (user) {
-      this.progressRepository.reset(user.id);
+    if (!user) return;
+
+    // Restore the elapsed time from persisted progress (the in-memory timer is lost on reload),
+    // then reset progress so the next visit to the welcome page offers Start.
+    const progress = this.progressRepository.getByUserId(user.id);
+    if (progress?.startedAt) {
+      this.gameTimer.restore(progress.startedAt, progress.finishedAt);
     }
+    this.progressRepository.reset(user.id);
   }
 
   /**
