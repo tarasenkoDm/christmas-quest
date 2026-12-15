@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { GameTimerService } from '../../../core/services/game-timer.service';
 import { TaskRepositoryImpl } from '../../../core/repositories/task.repository';
 import { ProgressRepositoryImpl } from '../../../core/repositories/progress.repository';
 import { LoginFormComponent } from '../../../shared/components/login-form/login-form.component';
@@ -23,7 +22,6 @@ export class WelcomeComponent {
   private readonly auth = inject(AuthService);
   private readonly taskRepository = inject(TaskRepositoryImpl);
   private readonly progressRepository = inject(ProgressRepositoryImpl);
-  private readonly gameTimer = inject(GameTimerService);
   private readonly router = inject(Router);
 
   protected readonly user = this.auth.currentUser.asReadonly();
@@ -46,7 +44,6 @@ export class WelcomeComponent {
     const user = this.user();
     if (!user) return;
 
-    this.gameTimer.start();
     this.progressRepository.start(user.id);
     this.router.navigate(['/quest', 1]);
   }
