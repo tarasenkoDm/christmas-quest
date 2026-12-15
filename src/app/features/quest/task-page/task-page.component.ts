@@ -9,7 +9,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
-import { TimerService } from '../../../core/services/timer.service';
 import { TaskRepositoryImpl } from '../../../core/repositories/task.repository';
 import { ProgressRepositoryImpl } from '../../../core/repositories/progress.repository';
 import { TimerDisplayComponent } from '../../../shared/components/timer-display/timer-display.component';
@@ -36,7 +35,6 @@ export class TaskPageComponent implements OnDestroy {
   readonly auth = inject(AuthService);
   readonly taskRepository = inject(TaskRepositoryImpl);
   readonly progressRepository = inject(ProgressRepositoryImpl);
-  readonly timerService = inject(TimerService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
