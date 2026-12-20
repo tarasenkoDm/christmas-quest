@@ -28,7 +28,7 @@ import { TimerConfig } from '../../../core/models/timer-config.model';
 export class TimerDisplayComponent {
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Timer configuration. Emit a new object to restart, even with the same minutes. */
+  /** Timer configuration. Emit a new object to restart the countdown. */
   readonly timerValue = input.required<TimerConfig>();
 
   /** Emits true once when countdown reaches zero. */
@@ -58,39 +58,34 @@ export class TimerDisplayComponent {
 
     effect(() => {
       // The ONLY tracked dependency: a new object reference restarts the timer.
-      const { minutes } = this.timerValue();
+      const { endsAt } = this.timerValue();
 
       // Everything below is untracked so writes/reads of other signals
       // (isFinishedState, remainingSeconds) never retrigger this effect.
       untracked(() => {
         this.isFinishedState.set(false);
-        this.startTimer(minutes);
+        this.startTimer(endsAt);
       });
     });
   }
 
-  private startTimer(minutes: number): void {
+  private startTimer(endsAt: number): void {
     this.stopTimer();
 
-    const duration = Math.max(0, Math.floor(minutes * 60));
-    this.remainingSeconds.set(duration);
-
-    if (duration === 0) {
-      this.finishTimer();
-      return;
-    }
-
-    this.intervalId = setInterval(() => {
-      const remaining = this.remainingSeconds();
-
-      if (remaining <= 1) {
-        this.remainingSeconds.set(0);
+    // Derive remaining time from the clock on every tick, so the countdown
+    // never drifts and resumes correctly after a reload.
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      this.remainingSeconds.set(remaining);
+      if (remaining === 0) {
         this.finishTimer();
-        return;
       }
+    };
 
-      this.remainingSeconds.update((value) => value - 1);
-    }, 1000);
+    tick();
+    if (!this.isFinishedState()) {
+      this.intervalId = setInterval(tick, 250);
+    }
   }
 
   private finishTimer(): void {

@@ -22,11 +22,6 @@ export class ProgressRepositoryImpl implements ProgressRepository {
     return toObservable(this.progressSignal.asReadonly())
       .pipe(map((all) => all.find((p) => p.userId === userId)));
   }
-  // progress$(userId: number): Observable<Progress | undefined> {
-  //   return this.progressSignal.asReadonly().asObservable().pipe(
-  //     map((all) => all.find((p) => p.userId === userId))
-  //   );
-  // }
 
   private load(): Progress[] {
     try {
@@ -67,6 +62,7 @@ export class ProgressRepositoryImpl implements ProgressRepository {
       currentStep: 1,
       startedAt: now,
       finishedAt: null,
+      stepStartedAt: now,
     };
     this.upsert(progress);
     return progress;
@@ -79,9 +75,29 @@ export class ProgressRepositoryImpl implements ProgressRepository {
       return undefined;
     }
 
-    const updated = { ...progress, currentStep: progress.currentStep + 1 };
+    const updated = {
+      ...progress,
+      currentStep: progress.currentStep + 1,
+      stepStartedAt: new Date().toISOString(),
+    };
     this.upsert(updated);
     return updated;
+  }
+
+  /**
+   * Return when the current step started. Records saved before `stepStartedAt`
+   * existed get it set to now (and saved), so the schedule starts from here.
+   */
+  ensureStepStartedAt(userId: number): string {
+    const progress = this.getByUserId(userId);
+    if (progress?.stepStartedAt) {
+      return progress.stepStartedAt;
+    }
+    const now = new Date().toISOString();
+    if (progress) {
+      this.upsert({ ...progress, stepStartedAt: now });
+    }
+    return now;
   }
 
   /** Complete the quest. Sets finishedAt to now if not already set. Returns the updated progress. */

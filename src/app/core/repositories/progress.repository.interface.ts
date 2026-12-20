@@ -17,6 +17,9 @@ export interface ProgressRepository {
   /** Advance to the next step. Returns the updated progress. */
   advanceStep(userId: number): Progress | undefined;
 
+  /** Return when the current step started, setting it to now if it's missing. */
+  ensureStepStartedAt(userId: number): string;
+
   /** Complete the quest. Sets finishedAt to now if not already set. Returns the updated progress. */
   complete(userId: number): Progress | undefined;
 

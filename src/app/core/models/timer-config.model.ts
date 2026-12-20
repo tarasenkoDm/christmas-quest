@@ -1,8 +1,9 @@
 /**
- * Timer configuration. Pass a NEW object every time you want to (re)start the
- * timer, even if `minutes` is the same. A new reference makes the input signal
- * change, which re-runs the effect.
+ * Timer configuration. The countdown runs until the absolute `endsAt` time,
+ * so it survives page reloads and is not affected by background-tab throttling.
+ * Pass a NEW object to (re)start the timer.
  */
 export interface TimerConfig {
-  minutes: number;
+  /** Epoch ms when the countdown reaches 00:00. */
+  endsAt: number;
 }

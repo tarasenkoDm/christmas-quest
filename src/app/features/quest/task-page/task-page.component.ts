@@ -5,6 +5,7 @@ import {
   inject,
   OnDestroy,
   signal,
+  untracked,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +39,8 @@ export class TaskPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  timerMinutes = signal<TimerConfig>({ minutes: 1 });
+  /** Current countdown; null until the task is loaded. */
+  timerConfig = signal<TimerConfig | null>(null);
 
   // Answer input
   answerInput = '';
@@ -96,14 +98,15 @@ export class TaskPageComponent implements OnDestroy {
 
   // ---- Effects ----
 
-  /** Start the timer when the current task loads. */
+  /** Sync the timer and hints with the clock when the current task loads. */
   private readonly timerEffect = effect(() => {
     const task = this.currentTask();
     if (task) {
-      this.timerMinutes.set({minutes: task?.timerMinutes ?? 0});
-      this.answerInput = '';
-      this.wrongAnswer.set(false);
-      this.timerSubstep.set(0);
+      untracked(() => {
+        this.answerInput = '';
+        this.wrongAnswer.set(false);
+        this.syncWithClock();
+      });
     }
   });
 
@@ -206,13 +209,40 @@ export class TaskPageComponent implements OnDestroy {
 
   onTimerFinished(finished: boolean): void {
     if (finished) {
-      if (this.timerSubstep() < this.currentTask().hints.length) {
-        this.timerSubstep.set(this.timerSubstep() + 1);
-        this.timerMinutes.set({minutes: this.currentTask().hints[this.timerSubstep() - 1].timerMinutes});
-        this.revealedHints.set(this.currentTask().hints.slice(0, this.timerSubstep()));
-      } else {
-        this.answerRevealed.set(true);
-      }
+      this.syncWithClock();
+    }
+  }
+
+  /**
+   * Work out the current timer phase, revealed hints and answer from
+   * `progress.stepStartedAt`. Phases: task timer, then one per hint;
+   * hint N is shown once phase N starts, the answer once all phases end.
+   */
+  private syncWithClock(): void {
+    const task = this.currentTask();
+    const user = this.auth.currentUser();
+    if (!task || !user) return;
+
+    const startedAt = Date.parse(this.progressRepository.ensureStepStartedAt(user.id));
+    const durations = [task.timerMinutes, ...task.hints.map((hint) => hint.timerMinutes)];
+    const now = Date.now();
+
+    let phaseEnd = startedAt;
+    let phase = 0;
+    for (; phase < durations.length; phase++) {
+      phaseEnd += durations[phase] * 60_000;
+      if (now < phaseEnd) break;
+    }
+
+    const allElapsed = phase >= durations.length;
+    this.timerSubstep.set(phase);
+    this.revealedHints.set(task.hints.slice(0, Math.min(phase, task.hints.length)));
+    this.answerRevealed.set(allElapsed);
+
+    // Only push a new config when the end time changes; otherwise an expired
+    // timer would emit isFinished -> sync -> restart -> emit... forever.
+    if (this.timerConfig()?.endsAt !== phaseEnd) {
+      this.timerConfig.set({ endsAt: phaseEnd });
     }
   }
 }
