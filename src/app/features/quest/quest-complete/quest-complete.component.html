@@ -18,6 +18,49 @@
         </div>
       </div>
 
+
+      <section class="final">
+        <div class="snow" aria-hidden="true">
+    <span
+      *ngFor="let f of flakes"
+      class="snow__flake"
+      [style.left.%]="f.left"
+      [style.animation-duration.s]="f.duration"
+      [style.animation-delay.s]="f.delay"
+      [style.font-size.px]="f.size"
+    >❄</span>
+        </div>
+
+        <article class="card">
+          <p class="card__label">Совершенно секретно</p>
+
+          <div class="stamp">Миссия выполнена</div>
+
+          <h1 class="card__title">
+            Операция <span>«Белый снегопад»</span>
+          </h1>
+
+          <p class="card__lead">
+            Центр на связи. Тревога отключена, сигнал принят, враг в замешательстве.
+          </p>
+
+          <p class="card__text">
+            Агенты, вы нашли друг друга, прошли через помехи, липкие улики, зеркала
+            и караоке (за которое Центр обещает не мстить). Резидент потрясён, Цезарь
+            аплодирует из древнего Рима, а пингвины наконец долетели на юг.
+          </p>
+
+          <div class="prize">
+            <span class="prize__icon">🎁</span>
+            <p class="prize__text">
+              Встречаемся за столом))) вы заслужили расслабиться за стаканчиком чего-то интересного!!!!!
+            </p>
+          </div>
+
+          <p class="card__footer">С Новым годом, агенты! 🥂</p>
+        </article>
+      </section>
+
       <!-- Play Again Button -->
       <button class="btn btn-primary btn-lg" (click)="playAgain()">🔄 Play Again</button>
     </div>

@@ -24,6 +24,13 @@ export class QuestCompleteComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  flakes = Array.from({ length: 24 }, () => ({
+    left: Math.random() * 100,
+    duration: 6 + Math.random() * 8,
+    delay: -Math.random() * 10,
+    size: 10 + Math.random() * 14,
+  }));
+
   ngOnInit(): void {
     const user = this.auth.currentUser();
     if (!user) return;

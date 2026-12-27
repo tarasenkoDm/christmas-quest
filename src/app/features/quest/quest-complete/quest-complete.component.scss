@@ -22,3 +22,175 @@
     animation: none;
   }
 }
+
+
+$bg-dark: #0b1424;
+$bg-mid: #14233f;
+$card-bg: rgba(255, 255, 255, 0.06);
+$text: #e8eefc;
+$muted: #9fb0d0;
+$red: #ff4d5a;
+$gold: #ffd166;
+$green: #4ade80;
+
+:host {
+  display: block;
+}
+
+.final {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow: hidden;
+  color: $text;
+  background: radial-gradient(circle at 50% 0%, $bg-mid 0%, $bg-dark 70%);
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  &__flake {
+    position: absolute;
+    top: -30px;
+    color: rgba(255, 255, 255, 0.7);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 22px 24px;
+  background: $card-bg;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  animation: appear 0.6s ease-out both;
+
+  &__label {
+    margin: 0 0 18px;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $red;
+  }
+
+  &__title {
+    margin: 22px 0 14px;
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 700;
+
+    span {
+      display: block;
+      color: $gold;
+    }
+  }
+
+  &__lead {
+    margin: 0 0 14px;
+    font-size: 17px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  &__text {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: $muted;
+  }
+
+  &__footer {
+    margin: 22px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: $gold;
+  }
+}
+
+.stamp {
+  display: inline-block;
+  padding: 8px 18px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $green;
+  border: 3px solid $green;
+  border-radius: 8px;
+  transform: rotate(-6deg);
+  animation: stamp 0.5s 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.prize {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  background: rgba(255, 209, 102, 0.1);
+  border: 1px dashed $gold;
+  border-radius: 14px;
+
+  &__icon {
+    font-size: 34px;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(2.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow__flake,
+  .card,
+  .stamp {
+    animation: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .card {
+    padding: 36px 32px 30px;
+
+    &__title {
+      font-size: 28px;
+    }
+  }
+}
